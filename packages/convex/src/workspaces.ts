@@ -401,3 +401,21 @@ export const setWorkspacePin = mutation({
     return pin;
   },
 });
+
+/**
+ * Forgets which workspace the user was looking at.
+ *
+ * Called right after signing in so the chooser always runs: landing straight
+ * in the last-used family is exactly what we don't want. Clearing it also
+ * means that first pick counts as a first pick, so it asks for no switch code.
+ */
+export const clearActiveWorkspace = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUser(ctx);
+    await ctx.db.patch(userId, {
+      activeWorkspaceId: undefined,
+      updatedAt: Date.now(),
+    });
+  },
+});

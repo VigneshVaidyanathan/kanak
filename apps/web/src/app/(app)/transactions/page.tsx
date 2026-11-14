@@ -709,7 +709,8 @@ export default function TransactionsPage() {
           .map((c) => c.title)
       );
       const spendRows = rows.filter(
-        (t) => !t.category || !intraTransferTitles.has(t.category)
+        (t) =>
+          !t.isInternal && (!t.category || !intraTransferTitles.has(t.category))
       );
       const debitTotal = spendRows
         .filter((t) => t.type === 'debit')
@@ -770,7 +771,7 @@ export default function TransactionsPage() {
               </span>
             </div>
             <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-white border border-gray-200">
-              Net spending:{' '}
+              Net amount:{' '}
               <span
                 className={cn(
                   'font-semibold',

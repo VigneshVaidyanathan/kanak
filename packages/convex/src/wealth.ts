@@ -511,9 +511,21 @@ export const updateWealthLineItemsOrder = mutation({
         order: v.number(),
       })
     ),
+    // Moves every listed line item into this section (cross-section drag)
+    sectionId: v.optional(v.id('wealth_sections')),
   },
   handler: async (ctx, args) => {
     const { workspaceId } = await requireWorkspace(ctx);
+    if (args.sectionId) {
+      const section = await ctx.db.get(args.sectionId);
+      if (
+        !section ||
+        section.workspaceId !== workspaceId ||
+        section.deletedAt
+      ) {
+        throw new Error('Wealth section not found');
+      }
+    }
     // Verify all line items belong to this workspace
     const lineItemIds = args.updates.map((u) => u.id);
     const userLineItems = await Promise.all(
@@ -535,6 +547,7 @@ export const updateWealthLineItemsOrder = mutation({
       args.updates.map((update) =>
         ctx.db.patch(update.id, {
           order: update.order,
+          ...(args.sectionId && { sectionId: args.sectionId }),
           updatedAt: Date.now(),
         })
       )

@@ -4,7 +4,7 @@ import { api } from '@kanak/convex/src/_generated/api';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { loginSchema } from '@kanak/shared';
 import { Button, Input, Label, Spinner } from '@kanak/ui';
-import { useConvexAuth, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
@@ -13,6 +13,9 @@ function AuthPageContent() {
   const searchParams = useSearchParams();
   const { signIn } = useAuthActions();
   const { isLoading, isAuthenticated } = useConvexAuth();
+  // Signing in forgets the last family, so `WorkspaceGate` asks every time
+  // rather than dropping you back into whichever one you used last.
+  const clearActiveWorkspace = useMutation(api.workspaces.clearActiveWorkspace);
   // Nobody registered yet: send them to setup instead of an unusable form.
   const hasUsers = useQuery(api.users.hasUsers, {});
   const [email, setEmail] = useState('');
@@ -40,6 +43,7 @@ function AuthPageContent() {
       const validatedData = loginSchema.parse({ email, password });
 
       await signIn('password', { ...validatedData, flow: 'signIn' });
+      await clearActiveWorkspace({});
 
       router.push(redirectUrl);
     } catch (err: any) {

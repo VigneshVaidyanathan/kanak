@@ -15,8 +15,9 @@ import { api } from '@kanak/convex/src/_generated/api';
 import { Category, Transaction } from '@kanak/shared';
 import { Button, Spinner, useDevice } from '@kanak/ui';
 import { useQuery } from 'convex/react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -27,14 +28,28 @@ const FLOWS = [
     label: 'income',
     back: 'clawed back',
     tone: 'text-green-600',
+    chip: 'bg-green-600',
   },
-  { key: 'expense', label: 'spent', back: 'refunded', tone: 'text-red-600' },
-  { key: 'savings', label: 'saved', back: 'withdrawn', tone: 'text-teal-600' },
+  {
+    key: 'expense',
+    label: 'spent',
+    back: 'refunded',
+    tone: 'text-red-600',
+    chip: 'bg-red-600',
+  },
+  {
+    key: 'savings',
+    label: 'saved',
+    back: 'withdrawn',
+    tone: 'text-teal-600',
+    chip: 'bg-teal-600',
+  },
   {
     key: 'passiveSavings',
     label: 'passive',
     back: 'withdrawn',
     tone: 'text-purple-600',
+    chip: 'bg-purple-600',
   },
 ] as const;
 
@@ -293,7 +308,7 @@ export default function CalendarPage() {
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col rounded-lg border bg-card overflow-hidden">
+      <div className="w-full flex-1 min-h-0 flex flex-col rounded-lg border bg-card overflow-hidden">
         <div className="grid grid-cols-7 border-b bg-muted/50 flex-shrink-0">
           {WEEKDAYS.map((day) => (
             <div
@@ -305,36 +320,36 @@ export default function CalendarPage() {
           ))}
         </div>
 
-        {/* auto-rows-fr so the weeks share whatever height is left over. */}
-        <div className="flex-1 grid grid-cols-7 auto-rows-fr min-h-0">
+        {/* Square tiles; the card's max width keeps them small enough to fit. */}
+        <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-7 [&>*]:aspect-square">
           {Array.from({ length: leadingBlanks }, (_, i) => (
             <div key={`lead-${i}`} className="border-b border-r bg-muted/20" />
           ))}
 
           {flows.map((flow) => {
             const quiet = FLOWS.every(({ key }) => flow[key] === 0);
-            const count = byDay.get(flow.day);
-            const total =
-              (count?.income.length ?? 0) + (count?.expense.length ?? 0);
+            // Refunds flip sides: a negative outflow is money coming back in.
+            let inflow = 0;
+            let outflow = 0;
+            for (const { key } of FLOWS) {
+              const value = flow[key];
+              const isIn = key === 'income' ? value > 0 : value < 0;
+              if (isIn) inflow += Math.abs(value);
+              else outflow += Math.abs(value);
+            }
             return (
               <button
                 key={flow.day}
                 type="button"
                 onClick={() => setOpenDate(flow.date)}
-                className={`flex flex-col items-stretch justify-start border-b border-r p-2 text-left overflow-hidden transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
+                className={`flex flex-col items-stretch justify-start border-b border-r p-2.5 text-left overflow-hidden transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
                   flow.future ? 'bg-muted/20' : ''
                 }`}
               >
-                {/* Fixed-height row: the date sits in the same spot whether or
-                    not the day has a count beside it. */}
-                <div className="flex h-7 items-center justify-end gap-2 mb-1.5">
-                  {total > 0 && (
-                    <span className="text-[10px] text-muted-foreground tabular-nums">
-                      {total} txn{total === 1 ? '' : 's'}
-                    </span>
-                  )}
+                {/* Date top-left, like a wall calendar. */}
+                <div className="flex items-center">
                   <span
-                    className={`inline-flex h-7 w-8 items-center justify-center rounded-full text-lg font-bold leading-none tabular-nums ${
+                    className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-lg font-bold leading-none tabular-nums ${
                       todayKey === flow.day
                         ? 'bg-primary text-primary-foreground'
                         : 'text-foreground'
@@ -345,34 +360,22 @@ export default function CalendarPage() {
                 </div>
 
                 {quiet ? null : (
-                  // Two columns so amounts share a right edge and the labels
-                  // all start at the same x, however wide the numbers get.
-                  <div className="mt-auto grid grid-cols-[auto_auto] justify-start items-baseline gap-x-2 gap-y-1.5">
-                    {FLOWS.map(({ key, label, back, tone }) => {
-                      if (flow[key] === 0) return null;
-                      // A refund day makes an outflow negative: it reads as
-                      // money coming back, so the sign has to flip with it.
-                      const signed = key === 'income' ? flow[key] : -flow[key];
-                      return (
-                        <Fragment key={key}>
-                          <span
-                            className={`font-mono text-sm font-semibold leading-none tabular-nums text-right ${tone}`}
-                          >
-                            <span className="mr-0.5">
-                              {signed > 0 ? '+' : '-'}
-                            </span>
-                            {formatINRCompact(Math.abs(signed))}
-                          </span>
-                          <span
-                            className={`text-[11px] leading-none opacity-70 ${tone}`}
-                          >
-                            {(key === 'income' ? signed > 0 : signed < 0)
-                              ? label
-                              : back}
-                          </span>
-                        </Fragment>
-                      );
-                    })}
+                  // In vs out for the day, as arrow chips: direction reads
+                  // without leaning on red/green alone.
+                  // Per-category detail lives in the day modal.
+                  <div className="mt-auto flex min-h-0 flex-col items-start gap-1 overflow-hidden">
+                    {inflow > 0 && (
+                      <span className="inline-flex w-fit items-center gap-1 rounded-md bg-green-600/10 px-1.5 py-0.5 font-mono text-sm font-semibold tabular-nums text-green-700 dark:text-green-500">
+                        <ArrowUp className="size-3.5 shrink-0" />
+                        {formatINRCompact(inflow)}
+                      </span>
+                    )}
+                    {outflow > 0 && (
+                      <span className="inline-flex w-fit items-center gap-1 rounded-md bg-red-600/10 px-1.5 py-0.5 font-mono text-sm font-semibold tabular-nums text-red-700 dark:text-red-500">
+                        <ArrowDown className="size-3.5 shrink-0" />
+                        {formatINRCompact(outflow)}
+                      </span>
+                    )}
                   </div>
                 )}
               </button>

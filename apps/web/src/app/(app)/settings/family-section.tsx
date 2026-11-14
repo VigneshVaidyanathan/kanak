@@ -3,7 +3,13 @@
 import { convexErrorMessage as message } from '@/lib/convex-error';
 import { api } from '@kanak/convex/src/_generated/api';
 import type { Id } from '@kanak/convex/src/_generated/dataModel';
-import { Button, Input } from '@kanak/ui';
+import {
+  Button,
+  Input,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from '@kanak/ui';
 import { IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery } from 'convex/react';
 import { useEffect, useState } from 'react';
@@ -36,6 +42,7 @@ export function FamilySection() {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [draftPin, setDraftPin] = useState('');
   const [busy, setBusy] = useState(false);
 
   // The field is a draft of the stored name, so it has to pick the real one up
@@ -81,26 +88,63 @@ export function FamilySection() {
         <h2 className="text-lg font-semibold">Switch code</h2>
         <p className="text-sm text-muted-foreground">
           Asked for before anyone switches into this family from another one.
-          Everyone here can see it.
+          Everyone here can see it. Type one you will remember, or let us pick.
         </p>
-        <div className="flex items-center gap-2 max-w-md">
-          <span className="font-mono text-lg tracking-[0.3em]">
-            {pin ?? '——————'}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
+        <div className="flex flex-col gap-3 max-w-md">
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">Current</span>
+            <span className="font-mono text-lg tracking-[0.3em]">
+              {pin ?? '——————'}
+            </span>
+          </div>
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (draftPin.length !== 6 || busy) return;
               setBusy(true);
-              setPin({ workspaceId })
-                .then(() => toast.success('New switch code generated'))
+              setPin({ workspaceId, pin: draftPin })
+                .then(() => {
+                  setDraftPin('');
+                  toast.success('Switch code saved');
+                })
                 .catch((err) => toast.error(message(err)))
                 .finally(() => setBusy(false));
             }}
           >
-            {pin ? 'Generate a new one' : 'Generate a code'}
-          </Button>
+            <InputOTP
+              maxLength={6}
+              pattern="^\d*$"
+              value={draftPin}
+              onChange={setDraftPin}
+            >
+              <InputOTPGroup>
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <InputOTPSlot key={i} index={i} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            <Button type="submit" disabled={busy || draftPin.length !== 6}>
+              Save
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setPin({ workspaceId })
+                  .then(() => {
+                    setDraftPin('');
+                    toast.success('New switch code generated');
+                  })
+                  .catch((err) => toast.error(message(err)))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {pin ? 'Generate a new one' : 'Generate a code'}
+            </Button>
+          </form>
         </div>
       </section>
 

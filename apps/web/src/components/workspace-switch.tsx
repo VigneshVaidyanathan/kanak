@@ -11,7 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
 } from '@kanak/ui';
 import { useConvex, useMutation } from 'convex/react';
 import { useState } from 'react';
@@ -95,19 +97,27 @@ export function useWorkspaceSwitch() {
             void switchTo(pending, pin);
           }}
         >
-          <Input
+          <InputOTP
             autoFocus
-            inputMode="numeric"
-            autoComplete="off"
             maxLength={6}
-            placeholder="000000"
-            className="text-center text-lg tracking-[0.4em]"
+            pattern="^\d*$"
             value={pin}
-            onChange={(e) => {
-              setPin(e.target.value.replace(/\D/g, '').slice(0, 6));
+            containerClassName="justify-center"
+            onChange={(value) => {
+              setPin(value);
               setError(null);
             }}
-          />
+            // Entering the last digit submits: there is nothing else to fill in.
+            onComplete={(value) => {
+              if (pending && !busy) void switchTo(pending, value);
+            }}
+          >
+            <InputOTPGroup>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <InputOTPSlot key={i} index={i} />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
           {error && <p className="text-sm text-destructive">{error}</p>}
           {/* ponytail: recovery is "print it to the console" — any member can
               read the code in settings anyway, so this gives away nothing new.

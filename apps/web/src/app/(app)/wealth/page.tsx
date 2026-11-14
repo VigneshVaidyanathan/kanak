@@ -825,9 +825,15 @@ export default function WealthPage() {
     setDraggedLineItemId(null);
   }, []);
 
+  // targetLineItemId null = dropped on the section header (append to end)
   const handleLineItemDrop = useCallback(
-    async (e: React.DragEvent, targetLineItemId: string, sectionId: string) => {
+    async (
+      e: React.DragEvent,
+      targetLineItemId: string | null,
+      sectionId: string
+    ) => {
       e.preventDefault();
+      e.stopPropagation();
       if (
         !draggedLineItemId ||
         draggedLineItemId === targetLineItemId ||
@@ -838,26 +844,32 @@ export default function WealthPage() {
       }
 
       const section = wealthData.sections.find((s) => s.id === sectionId);
-      if (!section) {
+      const sourceSection = wealthData.sections.find((s) =>
+        s.lineItems.some((li) => li.id === draggedLineItemId)
+      );
+      if (!section || !sourceSection) {
         setDraggedLineItemId(null);
         return;
       }
+      const isMove = sourceSection.id !== section.id;
 
-      const draggedIndex = section.lineItems.findIndex(
+      const draggedLineItem = sourceSection.lineItems.find(
         (li) => li.id === draggedLineItemId
+      )!;
+      const newLineItems = section.lineItems.filter(
+        (li) => li.id !== draggedLineItemId
       );
-      const targetIndex = section.lineItems.findIndex(
-        (li) => li.id === targetLineItemId
-      );
+      const targetIndex =
+        targetLineItemId === null
+          ? newLineItems.length
+          : section.lineItems.findIndex((li) => li.id === targetLineItemId);
 
-      if (draggedIndex === -1 || targetIndex === -1) {
+      if (targetIndex === -1) {
         setDraggedLineItemId(null);
         return;
       }
 
-      const newLineItems = [...section.lineItems];
-      const [draggedLineItem] = newLineItems.splice(draggedIndex, 1);
-      newLineItems.splice(targetIndex, 0, draggedLineItem);
+      newLineItems.splice(targetIndex, 0, { ...draggedLineItem, sectionId });
 
       // Update order values
       const updatedLineItems = newLineItems.map((lineItem, index) => ({
@@ -866,7 +878,16 @@ export default function WealthPage() {
       }));
 
       const updatedSections = wealthData.sections.map((s) =>
-        s.id === sectionId ? { ...s, lineItems: updatedLineItems } : s
+        s.id === sectionId
+          ? { ...s, lineItems: updatedLineItems }
+          : s.id === sourceSection.id
+            ? {
+                ...s,
+                lineItems: s.lineItems.filter(
+                  (li) => li.id !== draggedLineItemId
+                ),
+              }
+            : s
       );
 
       setWealthData({ ...wealthData, sections: updatedSections });
@@ -884,9 +905,14 @@ export default function WealthPage() {
             id: update.id as Id<'wealth_line_items'>,
             order: update.order,
           })),
+          sectionId: isMove ? (sectionId as Id<'wealth_sections'>) : undefined,
         });
 
-        toast.success('Line items reordered successfully');
+        toast.success(
+          isMove
+            ? `Moved to ${section.name}`
+            : 'Line items reordered successfully'
+        );
       } catch (error: any) {
         console.error('Error saving line item order:', error);
         toast.error(error.message || 'Failed to save order');
@@ -1112,7 +1138,7 @@ export default function WealthPage() {
       <div className="rounded-lg border bg-card overflow-x-auto">
         {/* Header Row */}
         <div className="flex bg-muted/50 w-max min-w-full">
-          <div className="min-w-[300px] shrink-0 sticky left-0 z-20  border-r border-gray-400 p-3 rounded-l-lg bg-gray-50">
+          <div className="w-[300px] shrink-0 sticky left-0 z-20  border-r border-gray-400 p-3 rounded-l-lg bg-gray-50">
             {/* Empty header for frozen column */}
           </div>
           <div
@@ -1160,7 +1186,7 @@ export default function WealthPage() {
               // Total Wealth Row
               return (
                 <div key={row.id} className="flex rounded-lg w-max min-w-full">
-                  <div className="min-w-[300px] bg-gray-100 shrink-0 sticky left-0 z-10">
+                  <div className="w-[300px] bg-gray-100 shrink-0 sticky left-0 z-10">
                     <div className="font-bold text-base p-2 border-r border-gray-400 rounded-l-lg flex items-center justify-center gap-2">
                       Total Wealth
                     </div>
@@ -1268,13 +1294,17 @@ export default function WealthPage() {
                   onDragStart={(e) => handleSectionDragStart(e, section.id)}
                   onDragOver={handleSectionDragOver}
                   onDragEnd={handleSectionDragEnd}
-                  onDrop={(e) => handleSectionDrop(e, section.id)}
+                  onDrop={(e) =>
+                    draggedLineItemId
+                      ? handleLineItemDrop(e, null, section.id)
+                      : handleSectionDrop(e, section.id)
+                  }
                   className={`group flex rounded-lg cursor-pointer hover:opacity-90 transition-opacity w-max min-w-full ${
                     isDragging ? 'opacity-50' : ''
                   }`}
                   onClick={() => toggleSection(section.id)}
                 >
-                  <div className="min-w-[300px] shrink-0 sticky left-0 z-10 border-r border-gray-400 pl-2 flex bg-white">
+                  <div className="w-[300px] shrink-0 sticky left-0 z-10 border-r border-gray-400 pl-2 flex bg-white">
                     <div
                       style={{ backgroundColor: sectionBgColor }}
                       className=" items-center gap-2 rounded-l-lg flex flex-1 px-4"
@@ -1453,7 +1483,7 @@ export default function WealthPage() {
                     isDragging ? 'opacity-50' : ''
                   }`}
                 >
-                  <div className="min-w-[300px] shrink-0 sticky left-0 z-10 p-2 px-4 flex items-center gap-2 border-r border-gray-400 bg-white">
+                  <div className="w-[300px] shrink-0 sticky left-0 z-10 p-2 px-4 flex items-center gap-2 border-r border-gray-400 bg-white">
                     <div className="flex items-center gap-2 rounded-l-lg pl-10 flex-1">
                       <div
                         className="cursor-grab active:cursor-grabbing shrink-0"
@@ -1465,7 +1495,9 @@ export default function WealthPage() {
                           className="text-muted-foreground"
                         />
                       </div>
-                      <span className="text-sm flex-1">{row.name}</span>
+                      <span className="text-sm flex-1 min-w-0 break-words">
+                        {row.name}
+                      </span>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           size="sm"
