@@ -1284,7 +1284,13 @@ export default function WealthPage() {
               );
               if (!section) return null;
 
-              const sectionBgColor = section.color || '#9E9E9E';
+              // Section colors are light pastels; in dark mode tint the card
+              // with them instead so the white text stays readable.
+              const sectionBg = {
+                '--section': section.color || '#9E9E9E',
+              } as React.CSSProperties;
+              const sectionBgClass =
+                'bg-(--section) dark:bg-[oklch(from_var(--section)_0.32_calc(c*2.5)_h)]';
               const isExpanded = expandedSections.has(section.id);
               const isDragging = draggedSectionId === section.id;
 
@@ -1307,8 +1313,8 @@ export default function WealthPage() {
                 >
                   <div className="w-[300px] shrink-0 sticky left-0 z-10 border-r border-border pl-2 flex bg-card">
                     <div
-                      style={{ backgroundColor: sectionBgColor }}
-                      className=" items-center gap-2 rounded-l-lg flex flex-1 px-4"
+                      style={sectionBg}
+                      className={`${sectionBgClass} items-center gap-2 rounded-l-lg flex flex-1 px-4`}
                     >
                       <div
                         className="cursor-grab active:cursor-grabbing shrink-0"
@@ -1362,10 +1368,10 @@ export default function WealthPage() {
                     </div>
                   </div>
                   <div
-                    className="flex rounded-r-lg"
+                    className={`${sectionBgClass} flex rounded-r-lg`}
                     style={{
+                      ...sectionBg,
                       minWidth: `${dates.length * 150}px`,
-                      backgroundColor: sectionBgColor,
                     }}
                   >
                     {dates.map((date, dateIndex) => {
@@ -1386,9 +1392,6 @@ export default function WealthPage() {
                       return (
                         <div
                           key={date.toISOString()}
-                          style={{
-                            backgroundColor: sectionBgColor,
-                          }}
                           className="w-[200px] shrink-0 flex items-center justify-center gap-2 p-2 border-r border-border last:border-r-0"
                         >
                           <span className="text-base font-semibold">

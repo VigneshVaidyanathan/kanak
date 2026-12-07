@@ -492,7 +492,7 @@ export const Navbar09 = React.forwardRef<HTMLElement, Navbar09Props>(
                         >
                           <Icon
                             size={16}
-                            className={active ? 'text-white' : ''}
+                            className={active ? 'text-primary-foreground' : ''}
                             aria-hidden={true}
                           />
                         </button>
@@ -573,7 +573,9 @@ export const Navbar09 = React.forwardRef<HTMLElement, Navbar09Props>(
                             <DockIcon>
                               <Icon
                                 size={20}
-                                className={active ? 'text-white' : ''}
+                                className={
+                                  active ? 'text-primary-foreground' : ''
+                                }
                               />
                             </DockIcon>
                           </DockItem>

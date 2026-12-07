@@ -50,6 +50,16 @@
 
 .dark {
   color-scheme: dark;
+  /* The 500-700 reds/greens used for amounts are tuned for white and go
+     muddy on dark surfaces; point them at the brighter 400 shades. */
+  --color-red-500: oklch(70.4% 0.191 22.216);
+  --color-red-600: oklch(70.4% 0.191 22.216);
+  --color-red-700: oklch(70.4% 0.191 22.216);
+  --color-rose-600: oklch(71.2% 0.194 13.428);
+  --color-green-500: oklch(79.2% 0.209 151.711);
+  --color-green-600: oklch(79.2% 0.209 151.711);
+  --color-green-700: oklch(79.2% 0.209 151.711);
+  --color-emerald-700: oklch(76.5% 0.177 163.223);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
