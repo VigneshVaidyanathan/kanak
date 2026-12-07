@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Filter comparison operators
 export const filterComparisonOperatorSchema = z.enum([
   'contains',
+  'notContains',
   'equals',
   'startsWith',
   'endsWith',
@@ -80,6 +81,7 @@ export const FILTER_OPERATOR_OPTIONS: Array<{
   value: FilterComparisonOperator;
 }> = [
   { label: 'Contains', value: 'contains' },
+  { label: 'Does not contain', value: 'notContains' },
   { label: 'Equals', value: 'equals' },
   { label: 'Starts with', value: 'startsWith' },
   { label: 'Ends with', value: 'endsWith' },

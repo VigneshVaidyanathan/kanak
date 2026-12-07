@@ -174,6 +174,7 @@ export default defineSchema({
     name: v.string(),
     color: v.string(),
     operation: v.string(), // "add" or "subtract"
+    includeInTotal: v.optional(v.boolean()), // undefined = true
     order: v.number(),
     deletedAt: v.optional(v.number()),
     createdAt: v.number(),

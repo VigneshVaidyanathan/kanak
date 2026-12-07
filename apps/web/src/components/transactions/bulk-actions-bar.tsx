@@ -2,7 +2,7 @@
 
 import type { BankAccount, Category, Transaction } from '@kanak/shared';
 import { Button, Switch } from '@kanak/ui';
-import { IconEdit, IconX } from '@tabler/icons-react';
+import { IconEdit, IconSparkles, IconTrash, IconX } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { BankAccountCombobox } from './bank-account-combobox';
 import { CategoryCombobox } from './category-combobox';
@@ -20,6 +20,8 @@ interface BulkActionsBarProps {
   isApplying: boolean;
   onApply: (edits: BulkEdits) => void;
   onApplyRules: () => void;
+  onAiPatterns: () => void;
+  onDelete: () => void;
   onClear: () => void;
 }
 
@@ -30,6 +32,8 @@ export function BulkActionsBar({
   isApplying,
   onApply,
   onApplyRules,
+  onAiPatterns,
+  onDelete,
   onClear,
 }: BulkActionsBarProps) {
   const [category, setCategory] = useState<string | undefined>();
@@ -57,7 +61,7 @@ export function BulkActionsBar({
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-3 rounded-lg border bg-background px-3 py-2 shadow-lg">
+      <div className="flex items-center gap-3 rounded-lg border-2 border-foreground bg-background px-3 py-2 shadow-xl">
         <span className="text-sm font-medium whitespace-nowrap">
           {selected.length} items selected
         </span>
@@ -93,6 +97,21 @@ export function BulkActionsBar({
         <Button variant="outline" size="sm" onClick={onApplyRules}>
           <IconEdit className="h-4 w-4" />
           Apply rules
+        </Button>
+
+        <Button variant="outline" size="sm" onClick={onAiPatterns}>
+          <IconSparkles className="h-4 w-4" />
+          AI patterns
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-destructive hover:text-destructive"
+          onClick={onDelete}
+        >
+          <IconTrash className="h-4 w-4" />
+          Delete
         </Button>
 
         <div className="h-6 w-px bg-border" />

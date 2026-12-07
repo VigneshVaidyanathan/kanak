@@ -74,6 +74,8 @@ function compareValues(
   switch (operator) {
     case 'contains':
       return transactionValueStr.includes(filterValueStr);
+    case 'notContains':
+      return !transactionValueStr.includes(filterValueStr);
     case 'equals':
       if (fieldType === 'date') {
         return (

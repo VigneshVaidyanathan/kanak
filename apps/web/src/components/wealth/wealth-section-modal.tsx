@@ -50,6 +50,7 @@ interface WealthSection {
   name: string;
   color?: string;
   operation?: 'add' | 'subtract';
+  includeInTotal?: boolean;
   order: number;
 }
 
@@ -69,6 +70,7 @@ export function WealthSectionModal({
   const [name, setName] = useState('');
   const [color, setColor] = useState('#9E9E9E');
   const [operation, setOperation] = useState<'add' | 'subtract'>('add');
+  const [includeInTotal, setIncludeInTotal] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Create pastel versions of default colors
@@ -81,10 +83,12 @@ export function WealthSectionModal({
       setName(section.name);
       setColor(section.color || '#9E9E9E');
       setOperation(section.operation || 'add');
+      setIncludeInTotal(section.includeInTotal ?? true);
     } else {
       setName('');
       setColor('#9E9E9E');
       setOperation('add');
+      setIncludeInTotal(true);
     }
   }, [section, open]);
 
@@ -105,9 +109,15 @@ export function WealthSectionModal({
             name: name.trim(),
             color,
             operation,
+            includeInTotal,
           });
         } else {
-          await createWealthSection({ name: name.trim(), color, operation });
+          await createWealthSection({
+            name: name.trim(),
+            color,
+            operation,
+            includeInTotal,
+          });
         }
 
         toast.success(
@@ -127,6 +137,7 @@ export function WealthSectionModal({
       name,
       color,
       operation,
+      includeInTotal,
       section,
       createWealthSection,
       updateWealthSection,
@@ -173,6 +184,22 @@ export function WealthSectionModal({
                 onCheckedChange={(checked) =>
                   setOperation(checked ? 'add' : 'subtract')
                 }
+              />
+            </div>
+          </Field>
+          <Field>
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-1">
+                <FieldLabel>Include in total wealth</FieldLabel>
+                <span className="text-sm text-muted-foreground">
+                  {includeInTotal
+                    ? 'Counted in total wealth on the reports page'
+                    : 'Excluded from total wealth on the reports page'}
+                </span>
+              </div>
+              <Switch
+                checked={includeInTotal}
+                onCheckedChange={setIncludeInTotal}
               />
             </div>
           </Field>

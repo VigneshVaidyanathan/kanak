@@ -177,11 +177,15 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
             mode="range"
             defaultMonth={value.from}
             selected={draft}
-            onSelect={(range: DateRange | undefined) => {
-              setDraft(range);
-              if (range?.from && range?.to) {
-                apply({ from: startOfDay(range.from), to: endOfDay(range.to) });
+            onSelect={(_: DateRange | undefined, day: Date) => {
+              // First click starts a fresh range; second click completes and applies it.
+              const start = draft?.from && !draft.to ? draft.from : undefined;
+              if (!start) {
+                setDraft({ from: day, to: undefined });
+                return;
               }
+              const [a, b] = start <= day ? [start, day] : [day, start];
+              apply({ from: startOfDay(a), to: endOfDay(b) });
             }}
             numberOfMonths={2}
           />

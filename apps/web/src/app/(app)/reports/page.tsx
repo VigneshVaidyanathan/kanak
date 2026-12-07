@@ -31,6 +31,7 @@ interface WealthSection {
   name: string;
   color?: string;
   operation?: 'add' | 'subtract';
+  includeInTotal?: boolean;
   order: number;
   lineItems: WealthLineItem[];
 }
@@ -141,6 +142,7 @@ export default function ReportsPage() {
     const getTotalWealth = (date: Date) => {
       const dateKey = formatDateKey(date);
       return wealthData.sections.reduce((total, section) => {
+        if (section.includeInTotal === false) return total;
         const sectionTotal = section.lineItems.reduce((sum, lineItem) => {
           return sum + (values[dateKey]?.[lineItem.id] || 0);
         }, 0);

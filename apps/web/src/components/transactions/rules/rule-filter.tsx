@@ -188,6 +188,7 @@ export function RuleFilter({ filter, onFilterChange }: RuleFilterProps) {
                     );
                     const textOperators = [
                       'contains',
+                      'notContains',
                       'equals',
                       'startsWith',
                       'endsWith',

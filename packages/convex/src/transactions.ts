@@ -6,7 +6,7 @@ import type {
 import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel.js';
 import type { MutationCtx, QueryCtx } from './_generated/server.js';
-import { mutation, query } from './_generated/server.js';
+import { internalMutation, mutation, query } from './_generated/server.js';
 import { requireWorkspace } from './lib/auth.js';
 import { matchesGroupFilter } from './lib/ruleMatcher.js';
 
@@ -596,6 +596,47 @@ export const applyRules = mutation({
 });
 
 /**
+ * Dry run for one unsaved rule: how many live transactions its filter matches,
+ * and how many of those its action would actually change. Uses the same
+ * matcher and patch logic as `applyRules`, so the number shown is the number run.
+ */
+export const previewRuleImpact = query({
+  args: { filter: v.any(), action: v.any() },
+  handler: async (ctx, args) => {
+    const { workspaceId } = await requireWorkspace(ctx);
+    const all = await ctx.db
+      .query('transactions')
+      .withIndex('by_workspaceId', (q) => q.eq('workspaceId', workspaceId))
+      .collect();
+    const live = all.filter(isLive);
+    const action = args.action as TransactionRuleAction;
+
+    let matched = 0;
+    let willChange = 0;
+    for (const t of live) {
+      if (
+        !matchesGroupFilter(
+          toTransaction(t) as unknown as Transaction,
+          args.filter as GroupFilter
+        )
+      ) {
+        continue;
+      }
+      matched++;
+      if (
+        (action.category && action.category !== t.category) ||
+        (action.notes && action.notes !== t.notes) ||
+        (action.isInternal !== undefined &&
+          (action.isInternal === 'yes') !== (t.isInternal ?? false))
+      ) {
+        willChange++;
+      }
+    }
+    return { matched, willChange, total: live.length };
+  },
+});
+
+/**
  * The most recent change batches for a user, newest first. One row per bulk
  * action, with the number of transactions it touched.
  */
@@ -684,5 +725,45 @@ export const revertBatch = mutation({
     }
 
     return { reverted };
+  },
+});
+
+/**
+ * One-off repair, run from the CLI: clear `category` on the given rows, but only
+ * where the row still holds exactly what the bad rule run left there. Recorded
+ * as one history batch, so `revertBatch` can undo the repair itself.
+ * ponytail: delete once the 2026-11-29 rule incident is cleaned up.
+ */
+export const repairClearCategory = internalMutation({
+  args: {
+    ids: v.array(v.id('transactions')),
+    expectedUpdatedAt: v.number(),
+    expectedCategory: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const batchId = crypto.randomUUID();
+    const now = Date.now();
+    let cleared = 0;
+    const skipped: string[] = [];
+    for (const id of args.ids) {
+      const existing = await ctx.db.get(id);
+      if (
+        !isLive(existing) ||
+        existing.updatedAt !== args.expectedUpdatedAt ||
+        existing.category !== args.expectedCategory
+      ) {
+        skipped.push(id);
+        continue;
+      }
+      await recordHistory(ctx, {
+        existing,
+        updates: { category: undefined },
+        batchId,
+        source: 'batch',
+      });
+      await ctx.db.patch(id, { category: undefined, updatedAt: now });
+      cleared++;
+    }
+    return { batchId, cleared, skipped };
   },
 });

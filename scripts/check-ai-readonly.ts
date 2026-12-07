@@ -29,6 +29,7 @@ for (const [name, ref] of Object.entries(AI_QUERIES)) {
 for (const file of [
   'packages/convex/src/aiChat.ts',
   'packages/convex/src/lib/aiTools.ts',
+  'packages/convex/src/aiRules.ts',
 ]) {
   const source = read(file);
   for (const forbidden of ['runMutation', 'runAction', 'scheduler']) {

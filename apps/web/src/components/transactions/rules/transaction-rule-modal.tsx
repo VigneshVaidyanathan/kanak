@@ -23,7 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@kanak/ui';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
@@ -34,6 +34,8 @@ interface TransactionRuleModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedText?: string;
+  /** Title to start a new rule with. Ignored when editing. */
+  initialTitle?: string;
   transactionType?: 'credit' | 'debit';
   rule?: TransactionRule;
   categories: Category[];
@@ -72,6 +74,7 @@ export function TransactionRuleModal({
   open,
   onOpenChange,
   selectedText,
+  initialTitle,
   transactionType,
   rule,
   categories,
@@ -180,12 +183,12 @@ export function TransactionRuleModal({
         }
         setAction(rule.action as unknown as TransactionRuleAction);
       } else {
-        setTitle('');
+        setTitle(initialTitle ?? '');
         setFilter(getInitialFilter(selectedText));
         setAction(getInitialAction());
       }
     }
-  }, [open, rule, selectedText, transactionType]);
+  }, [open, rule, selectedText, initialTitle, transactionType]);
 
   const hasFilter = useMemo(() => {
     return (
@@ -213,6 +216,23 @@ export function TransactionRuleModal({
 
     return true;
   }, [title, hasFilter, action]);
+
+  // Live dry run of the unsaved rule. Debounced so typing a filter value does
+  // not fire one query per keystroke; `undefined` while waiting keeps the run
+  // button disabled until the number on it is current.
+  const [debounced, setDebounced] = useState({ filter, action });
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced({ filter, action }), 400);
+    return () => clearTimeout(id);
+  }, [filter, action]);
+  const isStale = debounced.filter !== filter || debounced.action !== action;
+  const impact = useQuery(
+    api.transactions.previewRuleImpact,
+    open && canSave ? debounced : 'skip'
+  );
+  const impactReady = impact !== undefined && !isStale;
+  const broadMatch =
+    impactReady && impact.total > 0 && impact.matched / impact.total > 0.5;
 
   const handleSave = async () => {
     if (!canSave) {
@@ -366,7 +386,21 @@ export function TransactionRuleModal({
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end items-center gap-3">
+          {canSave && (
+            <p
+              className={`text-sm text-right ${
+                broadMatch ? 'text-destructive' : 'text-muted-foreground'
+              }`}
+            >
+              {!impactReady
+                ? 'Checking which transactions match…'
+                : `Matches ${impact.matched} of ${impact.total} transactions; running it would change ${impact.willChange}.`}
+              {broadMatch &&
+                ' That is more than half of all transactions — check the conditions, especially And vs Or.'}
+            </p>
+          )}
+
+          <div className="mt-2 flex justify-end items-center gap-3">
             <Button
               variant="outline"
               onClick={handleClose}
@@ -378,7 +412,7 @@ export function TransactionRuleModal({
               <TooltipTrigger asChild>
                 <Button
                   onClick={handleSaveAndRun}
-                  disabled={!canSave || loading || running}
+                  disabled={!canSave || !impactReady || loading || running}
                   variant="default"
                   className="gap-2"
                 >
@@ -392,15 +426,24 @@ export function TransactionRuleModal({
                       <Spinner className="mr-2" />
                       {rule ? 'Updating...' : 'Adding...'}
                     </>
-                  ) : rule ? (
-                    'Update and run rule'
                   ) : (
-                    'Add and run rule'
+                    <>
+                      {rule ? 'Update and run' : 'Add and run'}
+                      {impactReady ? (
+                        <span className="opacity-80">
+                          · {impact.willChange} transaction
+                          {impact.willChange === 1 ? '' : 's'}
+                        </span>
+                      ) : (
+                        canSave && <Spinner className="h-3 w-3" />
+                      )}
+                    </>
                   )}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                Add and run this rule for all transactions
+                {rule ? 'Update' : 'Add'} this rule and apply it to every
+                matching transaction
               </TooltipContent>
             </Tooltip>
             <Button

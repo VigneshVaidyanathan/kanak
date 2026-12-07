@@ -12,6 +12,7 @@ function toSection(section: Doc<'wealth_sections'>) {
     name: section.name,
     color: section.color,
     operation: section.operation,
+    includeInTotal: section.includeInTotal ?? true,
     order: section.order,
     createdAt: section.createdAt,
     updatedAt: section.updatedAt,
@@ -83,6 +84,7 @@ export const createWealthSection = mutation({
     name: v.string(),
     color: v.optional(v.string()),
     operation: v.optional(v.string()),
+    includeInTotal: v.optional(v.boolean()),
     order: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
@@ -108,6 +110,7 @@ export const createWealthSection = mutation({
       name: args.name,
       color: args.color || '#9E9E9E',
       operation: args.operation || 'add',
+      includeInTotal: args.includeInTotal ?? true,
       order,
       createdAt: now,
       updatedAt: now,
@@ -123,6 +126,7 @@ export const updateWealthSection = mutation({
     name: v.optional(v.string()),
     color: v.optional(v.string()),
     operation: v.optional(v.string()),
+    includeInTotal: v.optional(v.boolean()),
     order: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
