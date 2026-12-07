@@ -47,6 +47,7 @@ interface WealthSection {
   name: string;
   color?: string;
   operation?: 'add' | 'subtract';
+  includeInTotal?: boolean;
   order: number;
   lineItems: WealthLineItem[];
 }
@@ -1138,7 +1139,7 @@ export default function WealthPage() {
       <div className="rounded-lg border bg-card overflow-x-auto">
         {/* Header Row */}
         <div className="flex bg-muted/50 w-max min-w-full">
-          <div className="w-[300px] shrink-0 sticky left-0 z-20  border-r border-gray-400 p-3 rounded-l-lg bg-gray-50">
+          <div className="w-[300px] shrink-0 sticky left-0 z-20  border-r border-border p-3 rounded-l-lg bg-muted">
             {/* Empty header for frozen column */}
           </div>
           <div
@@ -1149,7 +1150,7 @@ export default function WealthPage() {
               dates.map((date) => (
                 <div
                   key={date.toISOString()}
-                  className="group/date w-[200px] shrink-0 p-3 flex flex-col bg-gray-50 items-center justify-center border-r border-border last:border-r-0 relative"
+                  className="group/date w-[200px] shrink-0 p-3 flex flex-col bg-muted items-center justify-center border-r border-border last:border-r-0 relative"
                 >
                   <span className="text-sm font-medium text-muted-foreground">
                     {date.toLocaleDateString('en-US', {
@@ -1186,8 +1187,8 @@ export default function WealthPage() {
               // Total Wealth Row
               return (
                 <div key={row.id} className="flex rounded-lg w-max min-w-full">
-                  <div className="w-[300px] bg-gray-100 shrink-0 sticky left-0 z-10">
-                    <div className="font-bold text-base p-2 border-r border-gray-400 rounded-l-lg flex items-center justify-center gap-2">
+                  <div className="w-[300px] bg-muted shrink-0 sticky left-0 z-10">
+                    <div className="font-bold text-base p-2 border-r border-border rounded-l-lg flex items-center justify-center gap-2">
                       Total Wealth
                     </div>
                   </div>
@@ -1209,7 +1210,7 @@ export default function WealthPage() {
                       return (
                         <div
                           key={date.toISOString()}
-                          className="w-[200px] bg-gray-100 shrink-0 flex items-center justify-center gap-2 p-2 border-r border-border last:border-r-0"
+                          className="w-[200px] bg-muted shrink-0 flex items-center justify-center gap-2 p-2 border-r border-border last:border-r-0"
                         >
                           <span className="text-base font-bold">
                             {totalWealth.toLocaleString('en-IN', {
@@ -1304,7 +1305,7 @@ export default function WealthPage() {
                   }`}
                   onClick={() => toggleSection(section.id)}
                 >
-                  <div className="w-[300px] shrink-0 sticky left-0 z-10 border-r border-gray-400 pl-2 flex bg-white">
+                  <div className="w-[300px] shrink-0 sticky left-0 z-10 border-r border-border pl-2 flex bg-card">
                     <div
                       style={{ backgroundColor: sectionBgColor }}
                       className=" items-center gap-2 rounded-l-lg flex flex-1 px-4"
@@ -1483,7 +1484,7 @@ export default function WealthPage() {
                     isDragging ? 'opacity-50' : ''
                   }`}
                 >
-                  <div className="w-[300px] shrink-0 sticky left-0 z-10 p-2 px-4 flex items-center gap-2 border-r border-gray-400 bg-white">
+                  <div className="w-[300px] shrink-0 sticky left-0 z-10 p-2 px-4 flex items-center gap-2 border-r border-border bg-card">
                     <div className="flex items-center gap-2 rounded-l-lg pl-10 flex-1">
                       <div
                         className="cursor-grab active:cursor-grabbing shrink-0"

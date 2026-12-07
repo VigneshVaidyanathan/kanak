@@ -165,7 +165,7 @@ export function CategoryCombobox({
                           className={cn(
                             'text-xs shrink-0',
                             typeColors[category.type] ||
-                              'bg-gray-500/10 text-gray-600'
+                              'bg-gray-500/10 text-muted-foreground'
                           )}
                         >
                           {typeLabels[category.type] || category.type}

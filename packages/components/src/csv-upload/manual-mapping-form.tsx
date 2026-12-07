@@ -65,7 +65,7 @@ export function ManualMappingForm({
           <h3 className="text-lg font-semibold mb-2">Preview (First 3 rows)</h3>
           <div className="border rounded-lg overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+              <thead className="bg-muted">
                 <tr>
                   {requiredFields.map((field) => (
                     <th

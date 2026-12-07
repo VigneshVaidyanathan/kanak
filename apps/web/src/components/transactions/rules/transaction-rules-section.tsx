@@ -171,7 +171,7 @@ export function TransactionRulesSection() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4">
           <h3 className="text-lg font-semibold mb-1">Transaction Rules</h3>
           <p className="text-sm text-muted-foreground">
@@ -188,7 +188,7 @@ export function TransactionRulesSection() {
 
   return (
     <>
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-semibold mb-1">Transaction Rules</h3>
@@ -252,7 +252,7 @@ export function TransactionRulesSection() {
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, rule.id)}
                   onDoubleClick={() => handleEdit(rule)}
-                  className={`flex items-center gap-3 border border-gray-200 rounded-lg p-2 py-1 bg-white hover:border-primary transition-all cursor-pointer select-none ${
+                  className={`flex items-center gap-3 border border-border rounded-lg p-2 py-1 bg-card hover:border-primary transition-all cursor-pointer select-none ${
                     isDragging ? 'opacity-50' : ''
                   }`}
                 >

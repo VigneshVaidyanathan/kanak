@@ -75,10 +75,10 @@ export function DeleteTransactionRuleModal({
 
         {rule && (
           <div className="py-4">
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-muted rounded-lg p-4">
               <div className="space-y-2">
                 <div>
-                  <span className="text-sm font-medium text-gray-500">
+                  <span className="text-sm font-medium text-muted-foreground">
                     Rule Title:
                   </span>
                   <p className="text-sm font-semibold">{rule.title}</p>

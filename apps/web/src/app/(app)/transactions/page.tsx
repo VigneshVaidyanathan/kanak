@@ -9,6 +9,7 @@ import { NotesCell } from '@/components/transactions/notes-cell';
 import { OmitCell } from '@/components/transactions/omit-cell';
 import {
   ApplyRulesModal,
+  AiPatternsModal,
   TransactionRuleModal,
 } from '@/components/transactions/rules';
 import { UploadCsvModal } from '@/components/transactions/upload-csv';
@@ -47,10 +48,8 @@ import {
   IconCurrencyRupee,
   IconDots,
   IconEdit,
-  IconEye,
   IconGitBranch,
   IconPlus,
-  IconTable,
   IconTrash,
   IconUpload,
 } from '@tabler/icons-react';
@@ -139,6 +138,9 @@ export default function TransactionsPage() {
     TransactionRule | undefined
   >();
   const [applyRulesModalOpen, setApplyRulesModalOpen] = useState(false);
+  const [aiPatternsModalOpen, setAiPatternsModalOpen] = useState(false);
+  // Set while a rule started from an AI pattern is open, so closing it goes back to the list.
+  const [ruleFromPattern, setRuleFromPattern] = useState<string | undefined>();
   const [selectedTransactions, setSelectedTransactions] = useState<
     Transaction[]
   >([]);
@@ -380,39 +382,6 @@ export default function TransactionsPage() {
         params.delete('pageSize');
       } else {
         params.set('pageSize', String(pagination.pageSize));
-      }
-      const newUrl = params.toString()
-        ? `/transactions?${params.toString()}`
-        : '/transactions';
-      router.push(newUrl, { scroll: false });
-    },
-    [router, searchParams]
-  );
-
-  // Handle view type change
-  const handleViewTypeChange = useCallback(
-    (newViewType: 'table' | 'month') => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (newViewType === 'table') {
-        params.delete('view');
-        // Set default month to current month if switching to month view
-      } else {
-        params.set('view', 'month');
-        if (!params.get('month')) {
-          const now = new Date();
-          params.set(
-            'month',
-            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-              2,
-              '0'
-            )}`
-          );
-        }
-      }
-      // Remove pagination when switching to month view
-      if (newViewType === 'month') {
-        params.delete('page');
-        params.delete('pageSize');
       }
       const newUrl = params.toString()
         ? `/transactions?${params.toString()}`
@@ -744,13 +713,13 @@ export default function TransactionsPage() {
                 {monthName}
               </div>
             )}
-            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-white border border-gray-200">
+            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-card border border-border">
               Total transactions:{' '}
               <span className="font-semibold text-foreground">
                 {totalTransactions}
               </span>
             </div>
-            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-white border border-gray-200">
+            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-card border border-border">
               Debit:{' '}
               <span className="font-semibold text-red-600">
                 ₹
@@ -760,7 +729,7 @@ export default function TransactionsPage() {
                 })}
               </span>
             </div>
-            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-white border border-gray-200">
+            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-card border border-border">
               Credit:{' '}
               <span className="font-semibold text-green-600">
                 ₹
@@ -770,7 +739,7 @@ export default function TransactionsPage() {
                 })}
               </span>
             </div>
-            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-white border border-gray-200">
+            <div className="flex items-center gap-1 p-1 px-3 rounded-md bg-card border border-border">
               Net amount:{' '}
               <span
                 className={cn(
@@ -1331,55 +1300,6 @@ export default function TransactionsPage() {
               {selectedTransactions.length !== 1 ? 's' : ''} selected
             </div>
           )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                View Options
-                <IconChevronDown className="ml-2 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-[200px] bg-background"
-            >
-              <DropdownMenuLabel>Table Type</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  onClick={() => handleViewTypeChange('table')}
-                  className={viewType === 'table' ? 'bg-accent' : ''}
-                >
-                  <IconTable className="mr-2 h-4 w-4" />
-                  Table View
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => handleViewTypeChange('month')}
-                  className={viewType === 'month' ? 'bg-accent' : ''}
-                >
-                  <IconEye className="mr-2 h-4 w-4" />
-                  Month Wise View
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>Display Options</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <IconEye className="mr-2 h-4 w-4" />
-                  Compact View
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <IconEye className="mr-2 h-4 w-4" />
-                  Detailed View
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem disabled>Export as PDF</DropdownMenuItem>
-                <DropdownMenuItem disabled>Export as Excel</DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
 
@@ -1409,54 +1329,40 @@ export default function TransactionsPage() {
         onFilteredRowsChange={setFilteredTransactions}
         onRowDoubleClick={handleEditTransaction}
         customSection={
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                Actions
-                <IconChevronDown className="ml-2 h-4 w-4" />
+          <div className="flex items-center gap-2">
+            <div className="flex">
+              <Button
+                size="sm"
+                className="rounded-r-none"
+                onClick={() => setUploadModalOpen(true)}
+              >
+                <IconUpload className="h-4 w-4" />
+                Upload statement
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[200px]">
-              <DropdownMenuLabel>Transaction Actions</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setSelectedTransactionForEdit(null);
-                    setEditModalOpen(true);
-                  }}
-                >
-                  <IconPlus className="h-4 w-4" />
-                  Add transaction
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setUploadModalOpen(true)}>
-                  <IconUpload className="h-4 w-4" />
-                  Upload statement
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (selectedTransactions.length > 0) {
-                      setApplyRulesModalOpen(true);
-                    } else {
-                      toast.error('Please select at least one transaction');
-                    }
-                  }}
-                  disabled={selectedTransactions.length === 0}
-                >
-                  <IconEdit className="h-4 w-4" />
-                  Apply Rules
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleDeleteSelectedTransactions}
-                  disabled={selectedTransactions.length === 0}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <IconTrash className="h-4 w-4" />
-                  Delete transactions
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    className="rounded-l-none border-l border-primary-foreground/20 px-2"
+                    aria-label="More add options"
+                  >
+                    <IconChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[200px]">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setSelectedTransactionForEdit(null);
+                      setEditModalOpen(true);
+                    }}
+                  >
+                    <IconPlus className="h-4 w-4" />
+                    Add transaction
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
         }
         defaultColumnSizing={{
           size: 150,
@@ -1478,6 +1384,8 @@ export default function TransactionsPage() {
         isApplying={isApplyingBulkEdits}
         onApply={handleBulkApply}
         onApplyRules={() => setApplyRulesModalOpen(true)}
+        onAiPatterns={() => setAiPatternsModalOpen(true)}
+        onDelete={handleDeleteSelectedTransactions}
         onClear={clearSelection}
       />
 
@@ -1497,12 +1405,31 @@ export default function TransactionsPage() {
             setSelectedRuleForEdit(undefined);
             setSelectedTextForRule('');
             setSelectedTransactionType(undefined);
+            if (ruleFromPattern !== undefined) {
+              setRuleFromPattern(undefined);
+              setAiPatternsModalOpen(true);
+            }
           }
         }}
         selectedText={selectedTextForRule}
+        initialTitle={ruleFromPattern}
         transactionType={selectedTransactionType}
         rule={selectedRuleForEdit}
         categories={categories}
+      />
+
+      <AiPatternsModal
+        open={aiPatternsModalOpen}
+        onOpenChange={setAiPatternsModalOpen}
+        selectedTransactions={selectedTransactions}
+        onCreateRule={(pattern) => {
+          setAiPatternsModalOpen(false);
+          setSelectedTextForRule(pattern.pattern);
+          setRuleFromPattern(pattern.label);
+          setSelectedTransactionType(undefined);
+          setSelectedRuleForEdit(undefined);
+          setSetupRuleModalOpen(true);
+        }}
       />
 
       <ApplyRulesModal

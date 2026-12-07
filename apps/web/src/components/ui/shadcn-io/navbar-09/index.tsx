@@ -34,6 +34,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   MailIcon,
+  MoonIcon,
   PlusIcon,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -159,6 +160,15 @@ const NotificationMenu = ({
   </DropdownMenu>
 );
 
+// Theme: the .dark class on <html> drives the tokens in globals.css; the
+// inline script in the root layout applies the saved choice before paint.
+const toggleTheme = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try {
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  } catch {}
+};
+
 // User Menu Component
 const UserMenu = ({
   userName = 'John Doe',
@@ -240,6 +250,10 @@ const UserMenu = ({
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => onItemClick?.('billing')}>
         Billing
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={toggleTheme}>
+        <MoonIcon className="h-4 w-4 mr-2" />
+        Toggle theme
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={() => onItemClick?.('logout')}>

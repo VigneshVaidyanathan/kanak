@@ -170,7 +170,7 @@ export function DataTableFilterNumberRange<TData>({
       {filterOptions && (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <div className="border border-dashed rounded-md border-gray-300 h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer  bg-white">
+            <div className="border border-dashed rounded-md border-border h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer  bg-card">
               <div className="flex items-center gap-1">
                 <IconNumber123 className="text-muted-foreground !w-[16px]" />
                 {filterOptions.text}

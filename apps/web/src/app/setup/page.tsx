@@ -55,7 +55,7 @@ export default function SetupPage(): JSX.Element {
   // Show loading state while checking setup status
   if (checkingSetup) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-muted">
         <div>
           <Spinner />
         </div>
@@ -64,10 +64,10 @@ export default function SetupPage(): JSX.Element {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow-md">
+    <div className="min-h-screen flex items-center justify-center bg-muted">
+      <div className="max-w-md w-full space-y-8 p-8 bg-card rounded-lg shadow-md">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">
             Setup your account
           </h2>
         </div>
@@ -80,7 +80,7 @@ export default function SetupPage(): JSX.Element {
           <div className="space-y-4">
             <div>
               <Label htmlFor="email">Email address</Label>
-              <p className="text-sm text-gray-500 mt-1 mb-2">
+              <p className="text-sm text-muted-foreground mt-1 mb-2">
                 Enter your email address. This will be used to sign in to your
                 account.
               </p>
@@ -97,7 +97,7 @@ export default function SetupPage(): JSX.Element {
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
-              <p className="text-sm text-gray-500 mt-1 mb-2">
+              <p className="text-sm text-muted-foreground mt-1 mb-2">
                 Choose a secure password. It must be at least 6 characters long.
               </p>
               <div className="relative">
@@ -114,7 +114,7 @@ export default function SetupPage(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (

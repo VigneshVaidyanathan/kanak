@@ -44,7 +44,7 @@ export function ManualMappingForm({
   return (
     <div className="flex flex-col mt-2">
       <div className="flex flex-col gap-2 flex-wrap">
-        <div className="text-gray-500 text-sm">
+        <div className="text-muted-foreground text-sm">
           Map the columns from the CSV file to the expense properties in Kanak.
           We need this to make sure we map the right data from CSV to the right
           properties.
@@ -65,7 +65,7 @@ export function ManualMappingForm({
               >
                 <div className="flex-1 text-sm flex flex-col items-start justify-center">
                   <div className="font-semibold">{prop.label}</div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     <span className="font-semibold">
                       ({prop.isRequired ? 'Required' : 'Optional'})
                     </span>{' '}
@@ -124,7 +124,7 @@ export function ManualMappingForm({
                         </SelectContent>
                       </Select>
                       {mapping.headerIndex !== undefined && (
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs text-muted-foreground mt-1">
                           Eg:{' '}
                           {fileContent.rows
                             .slice(0, 2)

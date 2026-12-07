@@ -84,7 +84,7 @@ export function TemplateMappingForm({
   return (
     <div className="flex flex-col mt-2">
       <div className="flex flex-col gap-2 flex-wrap">
-        <div className="text-gray-500 text-sm">
+        <div className="text-muted-foreground text-sm">
           Map your CSV columns. Withdrawal Amount will create Debit
           transactions, Deposit Amount will create Credit transactions.
         </div>
@@ -94,7 +94,7 @@ export function TemplateMappingForm({
           <div className="flex items-center w-full gap-5 px-4 py-2 border-b border-solid border-neutral-700">
             <div className="flex-1 text-sm flex flex-col items-start justify-center">
               <div className="font-semibold">Date Format</div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-muted-foreground">
                 <span className="font-semibold">(Required)</span> Select the
                 date format used in your CSV file
               </div>
@@ -142,7 +142,7 @@ export function TemplateMappingForm({
                       <span className="text-red-500 ml-1">*</span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     <span className="font-semibold">
                       ({field.required ? 'Required' : 'Optional'})
                     </span>{' '}
@@ -204,7 +204,7 @@ export function TemplateMappingForm({
                         </SelectContent>
                       </Select>
                       {mapping?.headerIndex !== undefined && (
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs text-muted-foreground mt-1">
                           Eg:{' '}
                           {fileContent.rows
                             .slice(0, 2)

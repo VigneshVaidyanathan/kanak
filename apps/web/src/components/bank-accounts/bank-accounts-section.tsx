@@ -37,7 +37,7 @@ export function BankAccountsSection() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4">
           <h3 className="text-lg font-semibold mb-1">Bank Accounts</h3>
           <p className="text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ export function BankAccountsSection() {
 
   return (
     <>
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-semibold mb-1">Bank Accounts</h3>
@@ -85,7 +85,7 @@ export function BankAccountsSection() {
             {(bankAccounts ?? []).map((bankAccount) => (
               <div
                 key={bankAccount.id}
-                className="border border-gray-200 rounded-lg p-4 hover:border-primary transition-shadow"
+                className="border border-border rounded-lg p-4 hover:border-primary transition-shadow"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1 min-w-0">

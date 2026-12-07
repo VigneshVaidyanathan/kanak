@@ -392,7 +392,7 @@ export const ColumnMapping = ({
         )}
         <div className="mb-2 flex items-center justify-end gap-2">
           {autoMapping && (
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-muted-foreground">
               Matching your CSV columns…
             </span>
           )}

@@ -810,7 +810,7 @@ export default function BudgetPage() {
                     <Badge
                       className={
                         typeColors[row.categoryType] ||
-                        'bg-gray-500/10 text-gray-600'
+                        'bg-gray-500/10 text-muted-foreground'
                       }
                     >
                       {typeLabels[row.categoryType] || row.categoryType}
@@ -819,7 +819,7 @@ export default function BudgetPage() {
                       <Badge
                         className={
                           priorityColors[row.categoryPriority] ||
-                          'bg-gray-500/10 text-gray-600'
+                          'bg-gray-500/10 text-muted-foreground'
                         }
                       >
                         {priorityLabels[row.categoryPriority] ||

@@ -85,7 +85,7 @@ export const ApplyRulesStep = ({
       ) : !preview && !error ? (
         <div className="w-full flex flex-col items-center justify-center p-6 gap-2">
           <Spinner className="size-6" />
-          <div className="text-sm text-gray-500">Checking rules...</div>
+          <div className="text-sm text-muted-foreground">Checking rules...</div>
         </div>
       ) : (
         preview && <RulesPreview result={preview} lookup={lookup} />

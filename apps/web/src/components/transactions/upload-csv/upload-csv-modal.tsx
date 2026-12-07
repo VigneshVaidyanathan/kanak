@@ -132,7 +132,7 @@ export const UploadCsvModal = ({ onClose }: { onClose: () => void }) => {
               <IconX size={16} />
             </Button>
           </div>
-          <DialogDescription className="text-gray-400 text-sm">
+          <DialogDescription className="text-muted-foreground text-sm">
             Choose a CSV or Excel file which contains the bank statement and
             upload it. Once the file is uploaded, we will show the columns
             present in the file and you can map them with the properties of the

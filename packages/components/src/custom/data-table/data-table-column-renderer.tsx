@@ -15,7 +15,7 @@ export function DataTableRenderDate<TData>({
   return (
     <>
       {dateField && (
-        <div className="text-sm text-gray-500 flex flex-col">
+        <div className="text-sm text-muted-foreground flex flex-col">
           <div>{dayjs(dateField).format('MMM DD, YYYY')}</div>
           <div className="text-xs">{dayjs(dateField).format('hh:mm A')}</div>
         </div>

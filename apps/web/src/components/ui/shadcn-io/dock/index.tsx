@@ -143,7 +143,7 @@ function DockItem({ children, className }: DockItemProps) {
       ref={ref}
       style={{ width, height: width }}
       className={cn(
-        'relative inline-flex items-center justify-center bg-gray-200 rounded-full',
+        'relative inline-flex items-center justify-center bg-muted rounded-full',
         className
       )}
       tabIndex={0}

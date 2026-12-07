@@ -39,12 +39,12 @@ function SignUpContent() {
 
   return (
     <Centered>
-      <div className="max-w-md w-full space-y-6 p-8 bg-white rounded-lg shadow-md">
+      <div className="max-w-md w-full space-y-6 p-8 bg-card rounded-lg shadow-md">
         <div>
-          <h2 className="text-center text-2xl font-bold text-gray-900">
+          <h2 className="text-center text-2xl font-bold text-foreground">
             Accept your invite
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-500">
+          <p className="mt-2 text-center text-sm text-muted-foreground">
             Set a password once. Every family that invited this email shows up
             after you sign in.
           </p>
@@ -96,7 +96,7 @@ function SignUpContent() {
             {loading ? 'Creating your account...' : 'Create account'}
           </Button>
         </form>
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-muted-foreground">
           Already have an account?{' '}
           <a className="underline" href="/auth">
             Sign in
@@ -128,7 +128,7 @@ function signUpError(err: unknown) {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-muted">
       {children}
     </div>
   );

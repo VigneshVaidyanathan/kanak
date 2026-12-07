@@ -52,7 +52,7 @@ export function AiSettingsSection() {
   const total = groups?.reduce((n, g) => n + g.models.length, 0) ?? 0;
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
+    <div className="bg-card rounded-lg border border-border p-6">
       <div className="mb-6">
         <h3 className="text-lg font-semibold">AI assistant</h3>
         <p className="text-sm text-muted-foreground">

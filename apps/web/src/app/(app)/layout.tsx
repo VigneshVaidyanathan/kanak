@@ -70,7 +70,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         }}
         onCreateWorkspace={() => router.push(`${pathname}?newWorkspace=1`)}
       />
-      <div className="flex-1 p-5 pb-24 bg-gray-50 flex flex-col container mx-auto">
+      <div className="flex-1 p-5 pb-24 bg-muted/50 flex flex-col container mx-auto">
         <UpdateBanner />
         {/* Convex resolves the auth token after the first client render, so a
             query fired before it lands throws Unauthorized and takes the page

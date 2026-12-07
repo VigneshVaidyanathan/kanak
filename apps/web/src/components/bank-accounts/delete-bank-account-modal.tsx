@@ -75,16 +75,16 @@ export function DeleteBankAccountModal({
 
         {bankAccount && (
           <div className="py-4">
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-muted rounded-lg p-4">
               <div className="space-y-2">
                 <div>
-                  <span className="text-sm font-medium text-gray-500">
+                  <span className="text-sm font-medium text-muted-foreground">
                     Account Name:
                   </span>
                   <p className="text-sm font-semibold">{bankAccount.name}</p>
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-gray-500">
+                  <span className="text-sm font-medium text-muted-foreground">
                     Bank Name:
                   </span>
                   <p className="text-sm font-semibold">
@@ -93,7 +93,7 @@ export function DeleteBankAccountModal({
                 </div>
                 {bankAccount.accountNumber && (
                   <div>
-                    <span className="text-sm font-medium text-gray-500">
+                    <span className="text-sm font-medium text-muted-foreground">
                       Account Number:
                     </span>
                     <p className="text-sm font-semibold">

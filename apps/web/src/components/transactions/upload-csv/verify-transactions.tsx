@@ -162,7 +162,7 @@ export const VerifyTransactions = ({
         cell: ({ row }) => {
           const description = row.original.description;
           return (
-            <div className="text-xs text-gray-400 max-w-[300px] text-ellipsis wrap-break-word leading-[16px] max-h-[32px] overflow-hidden">
+            <div className="text-xs text-muted-foreground max-w-[300px] text-ellipsis wrap-break-word leading-[16px] max-h-[32px] overflow-hidden">
               <span>{description || '-'}</span>
             </div>
           );
@@ -298,7 +298,7 @@ export const VerifyTransactions = ({
             <div className="text-lg font-semibold">
               Adding {transactions.length} transactions...
             </div>
-            <div className="text-sm text-gray-500 text-center w-2/3 mx-auto">
+            <div className="text-sm text-muted-foreground text-center w-2/3 mx-auto">
               Please wait while we process and add your transactions.
             </div>
           </div>
@@ -314,7 +314,7 @@ export const VerifyTransactions = ({
             <div className="text-lg font-semibold">
               {transactionsAdded} transactions added.
             </div>
-            <div className="text-sm text-gray-500 text-center w-2/3 mx-auto">
+            <div className="text-sm text-muted-foreground text-center w-2/3 mx-auto">
               Out of {transactions.length} transactions from the CSV file
               uploaded, we have added {transactionsAdded} transactions.
             </div>

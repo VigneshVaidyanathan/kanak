@@ -144,7 +144,7 @@ export function CategoriesSection() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4">
           <h3 className="text-lg font-semibold mb-1">Categories</h3>
           <p className="text-sm text-muted-foreground">
@@ -161,7 +161,7 @@ export function CategoriesSection() {
 
   return (
     <>
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-card rounded-lg border border-border p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-semibold mb-1">Categories</h3>
@@ -183,7 +183,7 @@ export function CategoriesSection() {
             {availableTypes.length > 0 && (
               <Popover>
                 <PopoverTrigger asChild>
-                  <div className="border border-dashed rounded-md border-gray-300 h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer bg-white">
+                  <div className="border border-dashed rounded-md border-border h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer bg-card">
                     <div className="flex items-center gap-1">
                       <IconSelect className="text-muted-foreground w-[16px]!" />
                       Type
@@ -271,7 +271,7 @@ export function CategoriesSection() {
             {availablePriorities.length > 0 && (
               <Popover>
                 <PopoverTrigger asChild>
-                  <div className="border border-dashed rounded-md border-gray-300 h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer bg-white">
+                  <div className="border border-dashed rounded-md border-border h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer bg-card">
                     <div className="flex items-center gap-1">
                       <IconSelect className="text-muted-foreground w-[16px]!" />
                       Priority
@@ -358,7 +358,7 @@ export function CategoriesSection() {
             {/* Clear All Filters */}
             {hasActiveFilters && (
               <div
-                className="border border-dashed rounded-md border-gray-300 h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer"
+                className="border border-dashed rounded-md border-border h-[32px] flex items-center justify-center px-2 text-sm gap-2 hover:bg-gray-50 cursor-pointer"
                 onClick={clearAllFilters}
               >
                 <div className="flex items-center gap-1">
@@ -394,7 +394,7 @@ export function CategoriesSection() {
             {filteredCategories.map((category) => (
               <div
                 key={category.id}
-                className="border border-gray-200 rounded-lg p-4 hover:border-primary transition-shadow cursor-pointer"
+                className="border border-border rounded-lg p-4 hover:border-primary transition-shadow cursor-pointer"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
@@ -421,7 +421,7 @@ export function CategoriesSection() {
                         <Badge
                           className={
                             typeColors[category.type] ||
-                            'bg-gray-500/10 text-gray-600'
+                            'bg-gray-500/10 text-muted-foreground'
                           }
                         >
                           {typeLabels[category.type] || category.type}
@@ -430,7 +430,7 @@ export function CategoriesSection() {
                           <Badge
                             className={
                               priorityColors[(category as any).priority] ||
-                              'bg-gray-500/10 text-gray-600'
+                              'bg-gray-500/10 text-muted-foreground'
                             }
                           >
                             {priorityLabels[(category as any).priority] ||
